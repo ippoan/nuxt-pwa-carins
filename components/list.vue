@@ -156,7 +156,10 @@ const ingesting = ref(false)
 async function runSmbIngest() {
     ingesting.value = true
     try {
-        const res = await $fetch<{ status: 'accepted' | 'busy', dryRun?: boolean }>('/api/smb-ingest/run', { method: 'POST' })
+        const res = await $fetch<{ status: 'accepted' | 'busy', dryRun?: boolean }>('/api/smb-ingest/run', {
+            method: 'POST',
+            headers: token.value ? { Authorization: `Bearer ${token.value}` } : {},
+        })
         toast.add({ title: res.status === 'accepted' && res.dryRun ? '取り込みを開始しました (dry-run)' : '取り込みを開始しました' })
     } catch (e) {
         const code = (e as { statusCode?: number, response?: { status?: number } }).statusCode
